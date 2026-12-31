@@ -1,9 +1,24 @@
 ---
 layout: default
 title: Notes
+notes: true
 permalink: /notes/
 redirect_from:
   - /notes.html
 ---
 
-<h1>Notes</h1>
+<div class="notebook">
+  <h1>Notes</h1>
+  <p>My study notes on robotics and control, with worked examples, questions to try and interactive experiments.</p>
+  {% assign topics = site.pages | where: "layout", "note" | sort: "title" %}
+  {% for topic in topics %}
+  <section class="entry">
+    <div class="meta">{{ topic.subject | escape }}</div>
+    <h2><a href="{{ topic.url | relative_url }}">{{ topic.title | escape }}</a></h2>
+    <p>{{ topic.description | escape }}</p>
+    <p class="meta">{{ topic.reading | escape }}</p>
+    <a class="pub-btn" href="{{ topic.url | relative_url }}">Read notes</a>
+    {% if topic.lab %}<a class="pub-btn" href="{{ topic.url | relative_url }}#lab">{{ topic.lab | escape }} →</a>{% endif %}
+  </section>
+  {% endfor %}
+</div>
