@@ -2,18 +2,18 @@
 layout: note
 title: Contraction theory
 subject: Nonlinear control
-description: Can two trajectories move apart even when both converge to zero? Follow their separation from a scalar example to a state-dependent metric, then test the geometry in the simulator.
+description: Contraction theory studies how the distance between two solutions of a differential equation changes over time. In a contracting system, solutions with different initial conditions approach one another exponentially when they receive the same input.
 reading: "Lohmiller & Slotine (1998) · Aylward, Parrilo & Slotine (2008)"
-lab: Stability vs. contraction simulator
+lab: Simulation of a linear system
 permalink: /notes/contraction-theory/
 ---
-<p class="meta">Prerequisites: linear algebra, multivariable calculus and basic Lyapunov stability. The geometry starts with the length of a curve.</p>
-<nav class="contents" aria-label="Chapters">
+<p class="meta">The examples assume familiarity with linear algebra, multivariable calculus and Lyapunov stability.</p>
+<nav class="contents" aria-label="Sections">
   <ol>
-    <li><a href="#separation">Two trajectories, one input</a></li>
+    <li><a href="#separation">Distance between solutions</a></li>
     <li><a href="#variation">Virtual displacements</a></li>
-    <li><a href="#symmetric">The symmetric part</a></li>
-    <li><a href="#global">From local to global</a></li>
+    <li><a href="#symmetric">The symmetric part of the Jacobian</a></li>
+    <li><a href="#global">Distance between trajectories</a></li>
     <li><a href="#transient">Transient growth</a></li>
     <li><a href="#metric">Changing the metric</a></li>
     <li><a href="#geometry">Geodesics and distance</a></li>
@@ -22,78 +22,78 @@ permalink: /notes/contraction-theory/
   <a href="#summary">Equation sheet</a> · <a href="#sources">References</a>
 </nav>
 
-<h2 id="separation">1. Two trajectories, one input</h2>
-<p>Run the same system twice, once from 5 and once from −3. Both copies see the same forcing.</p>
+<h2 id="separation">1. Distance between solutions</h2>
+<p>Consider two solutions of the same differential equation with initial values \(x_1(0)=5\) and \(x_2(0)=-3\). Let \(e\) denote their difference.</p>
 \[\dot x=-x+\sin t,\qquad e=x_1-x_2.\]
-<p><strong>Can you predict their separation without solving for either state?</strong></p>
-<details><summary>Hint</summary>Subtract the two velocities at the same time.</details>
-<details class="answer"><summary>Answer</summary>
-<p>The forcing cancels. We get \(\dot e=-e\), so \(e(t)=8e^{-t}\). Both states approach the same oscillation \((\sin t-\cos t)/2\). Neither tends to zero. The separation calculation works for any common continuous input in place of the sine.</p>
+<p>Subtracting the two equations eliminates \(\sin t\), since it has the same value in both. The difference therefore satisfies \(\dot e=-e\). Since \(e(0)=8\), the distance between the solutions is \(8e^{-t}\).</p>
+
+<details class="answer"><summary>What do the two solutions approach?</summary>
+<p>Both solutions approach the periodic solution \((\sin t-\cos t)/2\). Each differs from it by a constant multiple of \(e^{-t}\). Replacing the sine term with any continuous input common to both solutions gives the same equation for their difference.</p>
 </details>
-<p>This is the starting point of <a href="#ref1">Lohmiller and Slotine [1]</a>. We can study how quickly a system forgets its initial condition before identifying its long-term motion.</p>
-<p>Now add a cubic term, \(\dot x=-x-x^3+\sin t\). The difference equation contains both states. Try \(V=e^2/2\).</p>
-<p><strong>Does the cubic ever make the two copies separate faster?</strong></p>
-<details><summary>Hint</summary>Factor the difference of cubes before deciding its sign.</details>
+<p>This example illustrates why contraction is useful. We can determine how quickly the two solutions approach each other without knowing what either solution approaches. Lohmiller and Slotine <a href="#ref1">[1]</a> developed a general method for studying this property in nonlinear systems.</p>
+<p>Adding a cubic term gives \(\dot x=-x-x^3+\sin t\). The difference now satisfies \(\dot e=-e-(x_1^3-x_2^3)\). To study its magnitude, we can use \(V=e^2/2\), which is differentiable even when the solutions coincide.</p>
+<p><strong>How does the cubic term affect the rate of convergence?</strong></p>
+<details><summary>Hint</summary>Factor \(x_1^3-x_2^3\) and use \(\dot V=e\dot e\).</details>
 <details class="answer"><summary>Worked solution</summary>
 \[\dot V=-e^2(1+x_1^2+x_1x_2+x_2^2).\]
-<p>The quadratic part equals \((x_1+x_2/2)^2+3x_2^2/4\ge0\). Thus \(\dot V\le-2V\), which gives \(|e(t)|\le e^{-t}|e(0)|\). The difference of cubes can be negative. Its product with the separation is always nonnegative.</p>
+<p>The expression \(x_1^2+x_1x_2+x_2^2=(x_1+x_2/2)^2+3x_2^2/4\) is nonnegative. It follows that \(\dot V\le-2V\), so \(|e(t)|\le e^{-t}|e(0)|\). The cubic term can only increase the rate at which the distance decreases.</p>
 </details>
 
 <h2 id="variation">2. Virtual displacements</h2>
-<p>Factoring a difference of vector fields becomes difficult in several dimensions. Instead, imagine a string of initial conditions. Label each particle by \(s\in[0,1]\) and let every particle follow \(\partial_t x(s,t)=f(x(s,t),t)\). Time moves the string. Changing \(s\) moves along it at a fixed instant.</p>
-<p><strong>What equation governs the tangent \(w=\partial_s x\)?</strong></p>
-<details><summary>Hint</summary>Differentiate the dynamics with respect to the particle label. Assume a smooth flow so the derivatives commute.</details>
+<p>In several dimensions, it can be difficult to simplify the difference \(f(x_1,t)-f(x_2,t)\). Contraction analysis begins by comparing solutions whose initial conditions are infinitesimally close.</p>
+<p>Let \(x(s,0)\), with \(0\le s\le1\), be a smooth curve of initial conditions. For each fixed \(s\), the solution satisfies \(\partial_t x(s,t)=f(x(s,t),t)\). At any fixed time, \(s\) specifies a point on the resulting curve and \(w=\partial_s x\) is its tangent vector.</p>
+<p><strong>How does the tangent vector change with time?</strong></p>
+<details><summary>Hint</summary>For a smooth flow, the derivatives with respect to \(s\) and \(t\) can be taken in either order.</details>
 <details class="answer"><summary>Derivation</summary>
 \[\partial_t w=\partial_s f(x(s,t),t)=J(x,t)w,\qquad J=\partial_x f.\]
-<p>Multiply by \(ds\) to get the virtual displacement \(\delta x=w\,ds\). This is an exact derivative with respect to initial conditions. For a finite difference, replacing the dynamics by their first-order Taylor expansion generally introduces an error.</p>
+<p>The infinitesimal change in state \(\delta x=w\,ds\) is called a virtual displacement. The equation for \(w\) follows exactly from the chain rule. Using the same linear equation for the difference between two finitely separated solutions generally gives only an approximation.</p>
 </details>
-<p>The variational equation \(\delta\dot x=J(x,t)\delta x\) follows an arbitrary trajectory. In the cubic example, \(J=-1-3x^2\le-1\) everywhere. One derivative replaces the factorization.</p>
+<p>The matrix \(J\) is the Jacobian of \(f\) with respect to the state. The equation \(\delta\dot x=J(x,t)\delta x\) is called the variational equation. In the cubic example, \(J=-1-3x^2\le-1\) for every \(x\), so every infinitesimal displacement decreases in magnitude at least as fast as \(e^{-t}\).</p>
 
-<h2 id="symmetric">3. Which part of the Jacobian changes length?</h2>
-<p>Measure squared Euclidean length by \(V=\delta x^T\delta x\). The product rule gives</p>
+<h2 id="symmetric">3. The symmetric part of the Jacobian</h2>
+<p>The squared Euclidean length of a displacement is \(V=\delta x^T\delta x\). Differentiating both factors and substituting the variational equation gives</p>
 \[\dot V=\delta x^T(J^T+J)\delta x=2\delta x^TS\delta x,\quad S=(J+J^T)/2.\]
-<p><strong>Where did the skew-symmetric part go?</strong></p>
+<p><strong>Why does only the symmetric part of the Jacobian appear?</strong></p>
 <details class="answer"><summary>Answer</summary>
-<p>For \(R^T=-R\), the scalar \(v^TRv\) equals its transpose, hence its negative. So \(Rv\) is perpendicular to \(v\). It changes direction without directly changing length, though direction matters for future stretching.</p>
+<p>The skew-symmetric part \(R=(J-J^T)/2\) satisfies \(R^T=-R\). Transposing the scalar \(v^TRv\) gives \(-v^TRv\), so it must be zero. Thus \(Rv\) is perpendicular to \(v\) and contributes nothing to the instantaneous change in length.</p>
 </details>
-<p>The largest eigenvalue of \(S\) bounds the instantaneous growth rate in every direction. If \(\lambda_{\max}(S)\le-\beta\) for one constant \(\beta&gt;0\) throughout the region and time interval, then</p>
+<p>For any vector \(v\), \(v^TSv\le\lambda_{\max}(S)\|v\|^2\). Suppose there is a constant \(\beta&gt;0\) such that \(\lambda_{\max}(S)\le-\beta\) at every point and time under consideration. Then</p>
 \[\dot V\le -2\beta V \implies \frac{d}{dt}(e^{2\beta t}V)\le0.\]
 <p>Taking square roots gives \(\|\delta x(t)\|\le e^{-\beta t}\|\delta x(0)\|\).</p>
-<p><strong>What if the rate is positive but tends to zero?</strong> Try \(\dot x=-x/(1+t)^2\) for \(t\ge0\).</p>
+<p><strong>Is a negative eigenvalue at every time sufficient for convergence?</strong> Consider \(\dot x=-x/(1+t)^2\) for \(t\ge0\).</p>
 <details class="answer"><summary>Counterexample</summary>
-<p>The accumulated decay is \(\int_0^t(1+\tau)^{-2}d\tau=1-1/(1+t)\). The separation decreases forever but retains \(e^{-1}\) of its initial value in the limit. Strict pointwise negativity alone is insufficient.</p>
+<p>The integral of the decay rate is \(\int_0^t(1+\tau)^{-2}d\tau=1-1/(1+t)\). The distance decreases at every finite time, but its limit is \(e^{-1}\) times the initial distance. In this example the rate approaches zero too quickly for the solutions to converge to each other.</p>
 </details>
 
-<h2 id="global">4. From local to global</h2>
-<p>Connect \(a\) to \(b\) by \(x(s,0)=a+s(b-a)\). Each tangent contracts at the same guaranteed rate. Integrate along the evolving string.</p>
+<h2 id="global">4. Distance between trajectories</h2>
+<p>To apply the result to two distinct initial states \(a\) and \(b\), consider the line segment \(x(s,0)=a+s(b-a)\). As each point evolves according to the differential equation, the segment may become curved. The bound from Section 3 applies to each tangent along the curve. Integrating it gives a bound on the length \(L(t)\) of the entire curve.</p>
 \[L(t)=\int_0^1\|\partial_s x(s,t)\|\,ds\le e^{-\beta t}L(0).\]
-<p><strong>What if the string bends?</strong></p>
-<details class="answer"><summary>Complete the proof</summary>
-<p>The endpoint distance is at most the curve length. Initially the line realizes the distance, so</p>
+<p>The distance between the endpoints of a curve is at most its length. The initial curve is a straight segment, so \(L(0)=\|b-a\|\). Consequently,</p>
+
 \[\|x(1,t)-x(0,t)\|\le L(t)\le e^{-\beta t}\|b-a\|.\]
-<p>Equality between distance and curve length is needed only at the start.</p>
-</details>
-<p class="aside"><strong>Check the domain.</strong> Assume forward existence and a smooth flow. The proof works globally on all of space, or on a convex forward-invariant region with the bound throughout. Checking only the two endpoints misses the dynamics between them.</p>
+<p>This inequality gives the same exponential bound for the distance between two solutions as for an infinitesimal displacement.</p>
+
+<p class="aside">This argument assumes that the solutions exist for all future times and depend smoothly on their initial conditions. A convex region contains the entire initial segment. If the region is also forward invariant, every solution starting in it stays there. These assumptions ensure that the bound on the Jacobian applies along the whole curve at every time.</p>
 
 <h2 id="transient">5. Transient growth in a stable system</h2>
 <p>Consider a linear system \(\dot x=Ax\) with</p>
 \[A=\begin{bmatrix}-1&4\\0&-2\end{bmatrix},\qquad S=\begin{bmatrix}-1&2\\2&-2\end{bmatrix}.\]
-<p>The eigenvalues of \(A\) are −1 and −2. Every solution decays exponentially. Yet \(\lambda_{\max}(S)=(-3+\sqrt{17})/2\approx0.562\).</p>
-<p><strong>Start with \(v=(1,1)^T\). Does its length increase?</strong></p>
+<p>Since the eigenvalues of \(A\) are −1 and −2, every solution converges exponentially to the origin. However, the largest eigenvalue of \(S\) is \((-3+\sqrt{17})/2\approx0.562\). This means that the distance between some solutions initially increases.</p>
+<p><strong>What happens when the initial difference is \(v=(1,1)^T\)?</strong></p>
 <details class="answer"><summary>Answer</summary>
-<p>Yes. The initial derivative of squared length is \(2v^TSv=2\). Exponential stability allows a prefactor \(K&gt;1\) in \(Ke^{-\alpha t}\). Euclidean contraction requires decay from every starting time with prefactor one.</p>
+<p>The derivative of the squared distance at \(t=0\) is \(2v^TSv=2\), so the distance initially increases. Exponential stability permits a bound of the form \(Ke^{-\alpha t}\|v\|\) with \(K&gt;1\). For contraction in Euclidean distance, the bound must hold with \(K=1\) from every starting time.</p>
 </details>
-<p>Stretch the second coordinate by four. With \(\Theta=\operatorname{diag}(1,4)\), the transformed dynamics have matrix</p>
+<p>The result depends on how distance is measured. For example, multiplying the second coordinate by four gives \(z=\Theta x\), where \(\Theta=\operatorname{diag}(1,4)\). Since \(\dot z=\Theta A x\), the matrix in the new coordinates is</p>
 \[F=\Theta A\Theta^{-1}=\begin{bmatrix}-1&1\\0&-2\end{bmatrix}.\]
-<p>Its symmetric part has largest eigenvalue \((-3+\sqrt{2})/2\approx-0.793\). The eigenvalues of \(A\) survive the similarity transformation. The instantaneous length test changes because the ruler changed. An orthogonal transformation alone would preserve lengths.</p>
+<p>The matrices \(A\) and \(F\) have the same eigenvalues. However, the largest eigenvalue of the symmetric part of \(F\) is \((-3+\sqrt{2})/2\approx-0.793\). The distance measured in the new coordinates decreases for every pair of distinct solutions. In the original coordinates this amounts to giving the squared difference in the second coordinate a weight of 16.</p>
 {% include stability-lab.html %}
 
 <h2 id="metric">6. Changing the metric</h2>
-<p>The transformed squared length is \(V=\|\Theta\delta x\|^2=\delta x^TM\delta x\), where \(M=\Theta^T\Theta\). For constant \(M\) and linear dynamics, this recovers the Lyapunov inequality \(A^TM+MA\prec0\). Every Hurwitz matrix admits such a metric.</p>
-<p>Now let the ruler vary in space and time. Differentiate \(\delta z=\Theta(x,t)\delta x\) along the flow.</p>
+<p>A metric specifies how to measure length. In the preceding example, the squared length of a displacement is \(V=\|\Theta\delta x\|^2=\delta x^TM\delta x\), where \(M=\Theta^T\Theta\). For a linear system with a constant positive definite matrix \(M\), the condition for strict decrease is the Lyapunov inequality \(A^TM+MA\prec0\). Such a matrix \(M\) exists whenever all eigenvalues of \(A\) have negative real parts.</p>
+<p>When \(\Theta\) depends on the state and time, both factors in \(\delta z=\Theta(x,t)\delta x\) can change along a solution. Differentiating gives</p>
 \[\delta\dot z=F\delta z,\quad F=(\dot\Theta+\Theta J)\Theta^{-1}.\]
-<p><strong>How does the same condition look without factoring \(M\)?</strong></p>
-<details><summary>Hint</summary>Apply the product rule to all three factors in the squared length. The state carries the metric along the flow.</details>
+<p><strong>How can the contraction condition be expressed directly in terms of \(M\)?</strong></p>
+<details><summary>Hint</summary>Differentiate \(\delta x^TM(x,t)\delta x\) using the product rule. The derivative of \(M\) includes its dependence on \(x(t)\).</details>
 <details class="answer"><summary>Derivation</summary>
 \[\dot M=\partial_t M+\sum_i f_i\partial_{x_i}M,\qquad
 \dot V=\delta x^T(\dot M+J^TM+MJ)\delta x.\]
@@ -101,49 +101,50 @@ permalink: /notes/contraction-theory/
 \[\dot M+J^TM+MJ\preceq-2\beta M.\]
 <p>Substitute \(M=\Theta^T\Theta\) to recover \(F^T+F\preceq-2\beta I\).</p>
 </details>
-<p><strong>Can a shrinking ruler hide instability?</strong> Take \(\dot x=x\) and \(M(t)=e^{-4t}\).</p>
+<p><strong>Does a decrease in metric distance imply a decrease in Euclidean distance?</strong> Consider \(\dot x=x\) with \(M(t)=e^{-4t}\).</p>
 <details class="answer"><summary>Answer</summary>
-<p>Here \(\dot M+2M=-2M\). The inequality holds with rate one even though separation grows as \(e^t\). The ruler collapses toward zero. A uniform positive lower bound rules this out.</p>
+<p>The Euclidean distance grows as \(e^t\). Multiplying it by \(\sqrt{M(t)}=e^{-2t}\) gives a distance that decreases as \(e^{-t}\). Here \(\dot M+2M=-2M\), so the contraction inequality holds even though the solutions move apart in Euclidean space.</p>
 </details>
-<p>With \(0&lt;mI\preceq M\preceq LI\) for constants \(m,L\), sandwich the squared distance between the two Euclidean bounds. On the domain from Chapter 4 this gives</p>
+<p>To relate the two distances, suppose that \(mI\preceq M(x,t)\preceq LI\) for fixed positive constants \(m,L\). The length of any curve in this metric lies between \(\sqrt m\) and \(\sqrt L\) times its Euclidean length. Applying the argument in Section 4 with these bounds gives</p>
 \[\|x_1(t)-x_2(t)\|\le\sqrt{L/m}\,e^{-\beta t}\|x_1(0)-x_2(0)\|.\]
-<p>The example above has \(M=\operatorname{diag}(1,16)\), so the prefactor is four. It bounds possible amplification and need not equal the observed peak.</p>
+<p>For \(M=\operatorname{diag}(1,16)\), the factor \(\sqrt{L/m}\) is four. This is an upper bound on how much the Euclidean distance can increase. The actual increase may be much smaller.</p>
 
 <h2 id="geometry">7. Geodesics and distance</h2>
-<p>A smooth positive-definite matrix field assigns a local inner product at each point. This is a Riemannian metric. For \(\Theta=\operatorname{diag}(1,e^{x_1})\), its line element is</p>
+<p>A Riemannian metric assigns an inner product to each point in a way that varies smoothly with position. For example, let \(\Theta=\operatorname{diag}(1,e^{x_1})\) and \(M=\Theta^T\Theta\). The squared length of an infinitesimal displacement is</p>
 \[d\ell^2=dx_1^2+e^{2x_1}dx_2^2.\]
 <p><strong>Can this \(\Theta\) be the Jacobian of a coordinate map?</strong></p>
 <details class="answer"><summary>Answer</summary>
-<p>No. Its second row requires both \(\partial_1 h_2=0\) and \(\partial_2 h_2=e^{x_1}\). The first makes \(h_2\) independent of \(x_1\), contradicting the second. Differential lengths still make sense.</p>
+<p>If \(\Theta\) were the Jacobian of a map \(h\), its second row would require \(\partial_1 h_2=0\) and \(\partial_2 h_2=e^{x_1}\). The first condition makes \(h_2\) independent of \(x_1\), which contradicts the second. We can still use \(\Theta\) to measure lengths along a curve.</p>
 </details>
-<p><strong>From (2, 0) to (2, 4), is a vertical line shortest?</strong></p>
+<p><strong>Is the vertical segment from (2, 0) to (2, 4) the shortest path in this metric?</strong></p>
 <details class="answer"><summary>Compare two paths</summary>
-<p>Going straight costs \(4e^2\approx29.56\). Going left to (0, 0), up to (0, 4) and right costs \(2+4+2=8\). This detour beats the straight line without necessarily minimizing length.</p>
+<p>Along the vertical segment, \(x_1=2\), so its length is \(4e^2\approx29.56\). At \(x_1=0\), the same vertical displacement has length 4. The path through (0, 0) and (0, 4) therefore has total length \(2+4+2=8\). This comparison rules out the vertical segment as a shortest path. It does not establish that 8 is the minimum length.</p>
 </details>
-<p>At fixed time, take the infimum over piecewise smooth connecting paths.</p>
+<p>At a fixed time, the distance between \(a\) and \(b\) is the greatest lower bound, or infimum, of the lengths of all piecewise smooth paths joining them.</p>
 \[d_{M(t)}(a,b)=\inf_\gamma\int_0^1\sqrt{\gamma_s^TM(\gamma(s),t)\gamma_s}\,ds.\]
-<p>A constant-speed minimizing path, when it exists, is a minimizing geodesic. Propagate it as in Chapter 4. The final distance is bounded by the propagated length. Taking an infimum over initial paths gives the same decay estimate in metric distance even if the infimum is unattained.</p>
+<p>A path that attains this distance and is traversed at constant speed is called a minimizing geodesic. The contraction argument also works if no path attains the infimum. Each initial path evolves into a path joining the two solutions at time \(t\). Its length is at most \(e^{-\beta t}\) times its initial length. Taking the infimum over all initial paths gives \(d_{M(t)}(x_1(t),x_2(t))\le e^{-\beta t}d_{M(0)}(x_1(0),x_2(0))\).</p>
 
 <h2 id="search">8. Finding a metric</h2>
-<p>Try a constant matrix first. If that fails, look for structure in the terms that prevent contraction. In this worked example, let</p>
+<p>A constant metric multiplies all distances in a scalar system by the same factor. A state-dependent metric can also account for how the rate of convergence varies with position. Consider the system</p>
 \[\dot x=-xg(x),\qquad g(x)=1+\frac{12}{1+x^2}.\]
-<p>At \(x=\sqrt3\), the derivative of the dynamics is \(1/2\). A constant scalar weight cannot fix that. Dividing the metric condition by \(2M\) gives</p>
+<p>At \(x=\sqrt3\), the derivative of \(-xg(x)\) is \(1/2\), so nearby solutions initially move apart in Euclidean distance. A constant weight leaves this growth rate unchanged. For a positive function \(M(x)\), dividing the contraction inequality by \(2M\) gives</p>
 \[-g-x\left(g'+\frac{M'}{2M}g\right)\le-\beta.\]
-<p><strong>Can you cancel the term inside parentheses?</strong></p>
-<details><summary>Hint</summary>Recognize the logarithmic derivatives of \(M\) and \(g\).</details>
+<p><strong>Which choice of \(M\) makes the expression in parentheses zero?</strong></p>
+<details><summary>Hint</summary>The derivatives of \(\log M\) and \(\log g\) are \(M'/M\) and \(g'/g\).</details>
 <details class="answer"><summary>Worked solution</summary>
-<p>Integrate \(M'/M=-2g'/g\) to obtain \(M=C/g^2\). With \(C=1\), we have \(1/169\le M\le1\). The remaining term is \(-g\le-1\), certifying rate one and Euclidean prefactor 13.</p>
+<p>Integrating \(M'/M=-2g'/g\) gives \(M=C/g^2\) for any \(C&gt;0\). With \(C=1\), \(1/169\le M\le1\). The left side of the inequality reduces to \(-g\le-1\). Thus the contraction rate is at least one, and the Euclidean distance is bounded by \(13e^{-t}\) times its initial value.</p>
 </details>
-<h3>When cancellation is hard to see</h3>
-<p>For polynomial dynamics, <a href="#ref2">Aylward, Parrilo and Slotine [2]</a> use sum-of-squares (SOS) programming. Fix the rate, choose a symmetric polynomial matrix with unknown coefficients and introduce a test direction \(v\). Ask for both polynomials below to be sums of squares.</p>
+<h3>Sum-of-squares programming</h3>
+<p>For systems described by polynomials, Aylward, Parrilo and Slotine <a href="#ref2">[2]</a> proposed a way to search for a contraction metric numerically. A polynomial that is a sum of squares of real polynomials is nonnegative everywhere. This property can be used to impose the two matrix inequalities on \(M\).</p>
+<p>For a fixed rate \(\beta\), let \(M\) be a symmetric polynomial matrix with unknown coefficients. The aim is to find coefficients for which both expressions below are sums of squares in the state and an arbitrary vector \(v\).</p>
 \[v^T(M-I)v,\qquad -v^T(\dot M+MJ+J^TM+2\beta M)v.\]
-<p>Each SOS certificate has the form \(z^TQz\) for a monomial vector \(z\) and \(Q\succeq0\). Factor \(Q=R^TR\) to see the squares. Matching coefficients gives linear equations. The entries of \(M\) enter linearly when the dynamics and rate are fixed.</p>
-<p><strong>Try \(\dot x=-x-x^3\), \(M=a+bx^2\) and \(\beta=1\). Which polynomials need certificates?</strong></p>
+<p>The first condition implies \(M\succeq I\). The second implies the contraction inequality. Each sum of squares can be written as \(z^TQz\), where \(z\) is a vector of monomials and \(Q\) is positive semidefinite. To see why this works, write \(Q=R^TR\). Then \(z^TQz=\|Rz\|^2\), the sum of the squares of the entries of \(Rz\). Matching polynomial coefficients gives linear equations for the unknown entries of \(Q\) and coefficients of \(M\).</p>
+<p><strong>For \(\dot x=-x-x^3\), \(M=a+bx^2\) and \(\beta=1\), what are the two polynomials?</strong></p>
 <details class="answer"><summary>Worked solution</summary>
 <p>Omitting the common \(v^2\) factor, the first is \(a-1+bx^2\). Use \(\dot M=2bx(-x-x^3)\) to get the second, \((6a+2b)x^2+8bx^4\). Choosing \(a=1,b=0\) recovers the Euclidean metric.</p>
 </details>
-<p>To search for a faster rate, use bisection. A certificate at rate five works at three too. Optimizing the rate and coefficients together introduces the bilinear term \(\beta M\).</p>
-<p class="aside"><strong>Limits of the search.</strong> A failed SOS search can reflect the degree or the relaxation. Nonnegative multivariate polynomials need not be SOS. A nonconstant polynomial metric cannot be uniformly bounded above on all of Euclidean space. For a uniform overshoot bound, consider a bounded invariant domain and certify both bounds there.</p>
+<p>A metric that satisfies the inequality at a given rate also satisfies it at any smaller positive rate. This makes it possible to search for the largest feasible rate by repeatedly testing the midpoint of an interval. Fixing the rate at each step keeps the term \(\beta M\) linear in the unknown coefficients.</p>
+<p class="aside">If the search fails, a metric of higher degree may still exist. Also, some nonnegative polynomials in several variables cannot be written as sums of squares. A separate limitation is that a nonconstant polynomial matrix cannot remain bounded above and positive definite on all of Euclidean space. On a bounded invariant region, both the upper and lower bounds from Section 6 can be imposed explicitly.</p>
 
 <h2 id="summary">Equation sheet</h2>
 <dl>
@@ -152,11 +153,11 @@ permalink: /notes/contraction-theory/
   <dt>Metric test</dt><dd>\(\dot M+J^TM+MJ\preceq-2\beta M\)</dd>
   <dt>Euclidean bound with uniform metric bounds</dt><dd>\(K=\sqrt{L/m}\) for \(mI\preceq M\preceq LI\). Multiply the initial distance by \(Ke^{-\beta t}\).</dd>
 </dl>
-<p>Next question: if the natural dynamics fail the contraction test, how can feedback make neighboring trajectories converge? This motivates control contraction metrics.</p>
+<p>Control contraction metrics extend this analysis to systems with control inputs. The aim is to design a feedback law that makes nearby trajectories converge.</p>
 <h2 id="sources">References</h2>
 <ol>
   <li id="ref1">W. Lohmiller and J.-J. E. Slotine (1998). <a href="https://doi.org/10.1016/S0005-1098(98)00019-3">On Contraction Analysis for Non-linear Systems</a>. <em>Automatica</em> 34(6), 683–696. <a href="https://www.mit.edu/~nsl/preprints/contraction.pdf">Author PDF</a>. See Section 2 for the differential argument and generalized metrics.</li>
   <li id="ref2">E. M. Aylward, P. A. Parrilo and J.-J. E. Slotine (2008). <a href="https://arxiv.org/abs/math/0603313">Stability and Robustness Analysis of Nonlinear Systems via Contraction Metrics and SOS Programming</a>. <em>Automatica</em> 44(8), 2163–2170.</li>
 </ol>
 <p class="meta">Study notes developed with AI assistance. The questions, numerical examples and simulator are learning aids.</p>
-<a href="#separation">Back to Chapter 1 ↑</a>
+<a href="#separation">Back to Section 1 ↑</a>
