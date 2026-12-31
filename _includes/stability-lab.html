@@ -1,0 +1,52 @@
+<section id="lab" aria-labelledby="lab-title">
+  <div class="meta">Simulation</div>
+  <h2 id="lab-title">Distance between two solutions</h2>
+  <p>In the default example, both solutions approach the origin. Their Euclidean distance initially increases, while the weighted distance decreases. The scale factor s multiplies the difference in the second coordinate before the weighted distance is calculated. At s = 1 the two distances are equal.</p>
+  <noscript>Enable JavaScript to run this experiment.</noscript>
+  <div class="toolbar">
+    <label>Example <select id="example">
+      <option>Transient growth</option><option>Pure decay</option>
+      <option>Damped rotation</option><option>Unstable saddle</option>
+      <option disabled>Custom</option>
+    </select></label>
+    <button id="reset">Reset</button>
+    <label><input type="checkbox" id="transform"> Plot z = Θx</label>
+  </div>
+  <div class="settings">
+    <fieldset><legend>Matrix A</legend><div class="matrix" id="matrix"></div></fieldset>
+    <fieldset><legend>Initial states</legend>
+      <div class="pair">P <span class="matrix" id="first"></span></div>
+      <div class="pair">Q <span class="matrix" id="second"></span></div>
+    </fieldset>
+    <div>
+      <label for="stretch">Scale factor s = <output id="scale">4</output></label>
+      <input type="range" id="stretch" min="0.25" max="8" step="0.25" value="4">
+      <div>Θ = diag(1, s)</div>
+      <div>M = diag(1, <span id="weight"></span>)</div>
+    </div>
+    <svg id="ellipse" viewBox="0 0 140 116" role="img" aria-label="Unit circle and metric unit ellipse"></svg>
+  </div>
+  <p id="diagnosis" aria-live="polite"></p>
+  <div class="plots">
+    <div><strong id="phase-title">State space</strong>
+      <svg id="phase" viewBox="0 0 350 265" role="img" aria-label="Two state paths connected by a line at the selected time"></svg>
+    </div>
+    <div><strong>Distance / initial distance</strong>
+      <svg id="plot" viewBox="0 0 350 265" role="img" aria-label="Relative Euclidean and weighted distances over four seconds"></svg>
+    </div>
+  </div>
+  <div class="legend"><span>━ Euclidean <output id="regular"></output></span>
+    <span>┅ Metric <output id="weighted"></output></span></div>
+  <div class="toolbar">
+    <button id="play">Play</button>
+    <input aria-label="Simulation time in seconds" type="range" id="time" min="0" max="4" step="0.01" value="0">
+    <output id="clock" for="time"></output>
+    <label>Speed <select id="speed"><option value=".25">¼×</option><option value="1">1×</option><option value="2">2×</option></select></label>
+  </div>
+  <p class="meta">The dashed line joins the two states at the selected time. The distance graph shows each distance divided by its initial value. A value above 1 means that the states are farther apart than they were initially in that metric. If the states coincide, both distances remain zero.</p>
+  <details><summary>Interpreting the eigenvalues</summary>
+    <p>The system is exponentially stable if every eigenvalue of A has a negative real part. The other two values describe contraction. They are the largest eigenvalues of the symmetric parts of A and ΘAΘ⁻¹, respectively. A negative value means that all distances in the corresponding metric decrease exponentially. A positive value means that some pairs of solutions initially move apart. A value of zero does not establish strict contraction.</p>
+    <p>Matrix entries and initial coordinates can range from −5 to 5. The simulation uses the matrix exponential to calculate the solutions at each time shown. The tests treat values within 10⁻⁹ of zero as zero.</p>
+  </details>
+</section>
+<script defer src="/assets/notes/stability.js"></script>
